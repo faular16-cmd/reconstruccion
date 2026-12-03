@@ -44,6 +44,11 @@
   tr.plegable .pcts{font-weight:400;color:var(--gris);text-transform:none;letter-spacing:0;margin-left:6px}
   tr.plegable .secimp{float:right;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
   tr.oculto{display:none}
+  body.lectura #atNuevaBtn,body.lectura #atMarme,body.lectura .dp-chk,body.lectura #btnFolder+*{display:none!important}
+  body.lectura nav button:not([data-tab=dashboard]):not([data-tab=actas]):not([data-tab=despliegue]){display:none!important}
+  body.lectura #tab-actas tr.ac-row,body.lectura .dp-c{cursor:default!important}
+  body.lectura [data-dpred]{pointer-events:none;border-color:transparent;background:transparent;appearance:none;-webkit-appearance:none}
+  .dir-banner{display:none} body.lectura .dir-banner{display:block;background:#eef4fb;color:#2f5d8a;border:1px solid #b9cfe8;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:13px}
 
   /* ===== teléfono ===== */
   @media (max-width:700px){
@@ -610,6 +615,7 @@
 </section>
 
 <section id="tab-dashboard" class="hidden">
+ <div class="dir-banner">👁 Vista de solo lectura · <span id="dbDirInfo"></span></div>
  <h2 style="font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--verde);margin:0 0 12px">Estatus general del proyecto</h2>
  <div id="dbBit"></div>
  <div class="db-merc" id="dbMerc"></div>
@@ -1840,7 +1846,19 @@ const GFS = (() => {
     }
     return null;
   }
-  return { esWeb, iniciar, entrar, salir, token, abrirRaiz, buscarRaiz, cuenta: () => cuenta };
+  // carpeta compartida por enlace (modo Dirección): devuelve el JSON del archivo indicado
+  async function leerCompartido(url, nombre) {
+    const id = 'u!' + btoa(unescape(encodeURIComponent(url.trim()))).replace(/=+$/, '').replace(/\//g, '_').replace(/\+/g, '-');
+    const r = await api(`/shares/${id}/driveItem/children`, { headers: { Prefer: 'redeemSharingLink' } });
+    if (!r.ok) throw new Error(r.status === 403 || r.status === 401 ? 'Tu cuenta no tiene acceso a la carpeta compartida. Pide que la compartan con el correo con el que entraste.' : r.status === 404 ? 'No encontré la carpeta compartida (el enlace pudo cambiar).' : 'OneDrive respondió ' + r.status);
+    const it = (await r.json()).value.find(x => x.name === nombre);
+    if (!it) throw new Error('La carpeta compartida aún no tiene el resumen (' + nombre + ').');
+    const dl = it['@microsoft.graph.downloadUrl'];
+    const f = dl ? await fetch(dl, { cache: 'no-store' }) : await api(`/shares/${id}/driveItem/children/${it.id}/content`);
+    if (!f.ok) throw new Error('No se pudo descargar el resumen (' + f.status + ')');
+    return await f.json();
+  }
+  return { esWeb, iniciar, entrar, salir, token, abrirRaiz, buscarRaiz, leerCompartido, cuenta: () => cuenta };
 })();
 </script>
 <script>
@@ -1943,6 +1961,8 @@ async function readFile(path) {
   try { const { dir, name } = split(path); const d = await getDir(dir, false); const fh = await d.getFileHandle(name); return await fh.getFile(); } catch { return null; }
 }
 async function writeFile(path, data) {
+  if (DIR) throw new Error('Modo de solo lectura');
+  if (path !== DIR_RUTA) setTimeout(programarPublicacion, 0);
   const { dir, name } = split(path); const d = await getDir(dir, true);
   const fh = await d.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(data); await w.close();
 }
@@ -1951,9 +1971,18 @@ async function exists(path) { return !!(await readFile(path)); }
 const WEB = typeof GFS !== 'undefined' && GFS.esWeb();
 async function conectarWeb(fromClick) {
   try {
+    { const q = new URLSearchParams(location.search).get('d'); if (q) { localStorage.setItem('dirShare', q); history.replaceState(null, '', location.pathname); } }
     $('folderTxt').textContent = 'Conectando…';
     await GFS.iniciar();
     if (!GFS.cuenta()) { setFolder(false); if (fromClick) await GFS.entrar(); return; }
+    const share = localStorage.getItem('dirShare');
+    if (share) {   // modo Dirección: solo lectura desde la carpeta compartida
+      $('folderTxt').textContent = 'Cargando resumen…';
+      const res = await GFS.leerCompartido(share, 'resumen.json');
+      aplicarDireccion(res);
+      $('folderTxt').textContent = 'Solo lectura · ' + GFS.cuenta().username; $('dot').classList.add('ok'); $('btnFolder').textContent = 'Salir';
+      return;
+    }
     let raiz = localStorage.getItem('gfsRaiz') || await GFS.buscarRaiz();
     if (!raiz) { raiz = prompt('No encontré la carpeta "Project Controller" en tu OneDrive. Escribe su ruta dentro de OneDrive:', 'Desktop/Project Controller'); if (!raiz) { setFolder(false); return; } }
     dirHandle = await GFS.abrirRaiz(raiz); localStorage.setItem('gfsRaiz', raiz);
@@ -2013,6 +2042,7 @@ async function cargarTodo() {
   const rc = await readFile(cfg.recurrentes || '05_Control/Actividades_Recurrentes.csv');
   recurrentes = rc ? parseCSV(await rc.text()) : [];
   pintarTodo();
+  programarPublicacion();
 }
 function b64ToBytes(b64) { const bin = atob(b64); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
 
@@ -2376,6 +2406,7 @@ async function generar() {
 
 /* ---------- historial ---------- */
 function calcRetenciones(fm, fp) {
+  if (DIR) return [{ S: { pp: (DIR.costos[fm] || {}).retPP || 0 } }];
   const ret = +cfg.retencion || 0, g = {}, porEst = {};
   const filasR = registro.filter(r => (!fm || r.Mercado === fm) && (!fp || r.Proveedor === fp));
   filasR.forEach(r => { const k = r.Archivo || ''; (porEst[k] = porEst[k] || []).push(r); });
@@ -2595,6 +2626,7 @@ const mercadosDash = () => [...cfg.mercados.map(m => m.nombre), ...(cfg.dashboar
 // Subcontrato importado de TIMEA (con IVA): solo cuenta en mercados sin estimaciones en la herramienta, para no duplicar
 const subTimea = mercado => !registro.some(r => r.Mercado === mercado) ? remesas.filter(r => r.Mercado === mercado && r.Tipo === 'Subcontrato' && r.Origen === 'TIMEA') : [];
 function costosReales(mercado) {
+  if (DIR) return Object.assign({ sub: 0, dir: 0, ind: 0, total: 0, nEst: 0, nRem: 0 }, DIR.costos[mercado] || {});
   const est = {};
   registro.filter(r => r.Mercado === mercado && r.Estado !== 'No se paga').forEach(r => { const k = r.Archivo || [r.Proveedor, r.Rama_Nodo, r.No_Estimacion].join('|'); if (!est[k]) est[k] = r; });
   const E = Object.values(est); let sub = 0, nEst = 0;
@@ -3776,6 +3808,39 @@ document.addEventListener('change', e => { const sl = e.target.closest('[data-dp
   if (['dpSub', 'dpRed'].includes(e.target.id)) pintarDespliegue(); });
 document.addEventListener('input', e => { if (e.target.id === 'dpTxt') pintarDespliegue(); });
 
+
+/* ---------- Dirección: resumen de solo lectura (Dashboard, Estatus Actas, Despliegue) ---------- */
+const DIR_RUTA = 'Direccion/resumen.json';
+let DIR = null;            // datos del resumen cuando la app corre en modo Dirección
+let pubT = null;
+function programarPublicacion() { if (DIR || !dirHandle) return; clearTimeout(pubT); pubT = setTimeout(() => publicarDireccion().catch(e => console.warn('Resumen Dirección:', e)), 2500); }
+async function publicarDireccion() {
+  if (DIR || !dirHandle) return;
+  const costos = {};
+  mercadosDash().forEach(m => { const c = costosReales(m); costos[m] = { sub: c.sub, dir: c.dir, ind: c.ind, total: c.total, nEst: c.nEst, nRem: c.nRem, retPP: calcRetenciones(m, '').reduce((a, x) => a + x.S.pp, 0) }; });
+  const res = { v: 1, generado: new Date().toISOString(),
+    cfg: { dashboard: cfg.dashboard, dashboardExtra: cfg.dashboardExtra, mercados: cfg.mercados.map(m => ({ nombre: m.nombre, ramas: m.ramas })), actasExtra: cfg.actasExtra },
+    costos, actas, despliegue };
+  await writeFile(DIR_RUTA, JSON.stringify(res));
+}
+function aplicarDireccion(res) {
+  DIR = res;
+  cfg = migrar(Object.assign(JSON.parse(JSON.stringify(DEFAULT_CFG)), res.cfg || {}));
+  actas = res.actas || []; despliegue = res.despliegue || [];
+  registro = []; remesas = []; bitacora = []; actividades = []; recurrentes = []; recursos = [];
+  document.body.classList.add('lectura');
+  ['analisis', 'nueva', 'historial', 'retenciones', 'remesa', 'recursos', 'bitacora', 'actividades', 'config'].forEach(t => { const b = document.querySelector(`nav button[data-tab="${t}"]`); if (b) b.remove(); });
+  const f = new Date(res.generado); $('dbDirInfo') && ($('dbDirInfo').textContent = 'Actualizado: ' + f.toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }));
+  document.querySelector('nav button[data-tab="dashboard"]').click();
+  pintarDashboard(); pintarActas(); pintarDespliegue();
+}
+// en modo Dirección, cualquier intento de editar se bloquea
+document.addEventListener('click', e => {
+  if (!DIR) return;
+  if (e.target.closest('#tab-actas tr.ac-row, #tab-actas .ac-ed, #atNuevaBtn, #atMarme, [data-dpc], #dpPop')) { e.stopPropagation(); e.preventDefault(); }
+}, true);
+document.addEventListener('change', e => { if (DIR && e.target.closest('[data-dpred]')) { e.stopPropagation(); pintarDespliegue(); } }, true);
+
 function pintarTodo() { pintarSelects(); pintarConceptos(); actualizarAuto(); pintarHistorial(); pintarRetenciones(); pintarRemesa(); pintarDashboard(); pintarAnalisis(); pintarBitacora(); pintarActividades(); pintarRecursos(); pintarActas(); pintarDespliegue(); pintarConfig(); }
 
 /* ---------- eventos ---------- */
@@ -3818,6 +3883,7 @@ $('btnAddConc').onclick = () => { leerConfig(); cfg.conceptosRemesa.push({ timea
   $('fFecha').value = hoyISO(); $('fSemanaEst').value = isoWeek(hoy); $('rmSemana').value = isoWeek(hoy); $('fSemana').value = isoWeek(pasada);
   plantillaBytes = TEMPLATE_B64.length > 100 ? b64ToBytes(TEMPLATE_B64) : null;
   if (WEB) document.body.classList.add('web');
+  if (WEB && (localStorage.getItem('dirShare') || /[?&]d=/.test(location.search))) document.body.classList.add('lectura');
   if (matchMedia('(max-width:700px)').matches) { const b = document.querySelector('nav button[data-tab="dashboard"]'); if (b) setTimeout(() => b.click(), 0); }
   pintarTodo(); ajustesProveedor(); recalcular();
   conectar(false);
