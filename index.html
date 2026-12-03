@@ -1937,7 +1937,9 @@ async function getDir(path, create) {
   return d;
 }
 function split(path) { const parts = path.split('/').filter(Boolean); return { dir: parts.slice(0, -1).join('/'), name: parts[parts.length - 1] }; }
+const PRE = new Map();  // descargas adelantadas (versión web)
 async function readFile(path) {
+  if (PRE.has(path)) { const p = PRE.get(path); PRE.delete(path); const f = await p; if (f) return f; }
   try { const { dir, name } = split(path); const d = await getDir(dir, false); const fh = await d.getFileHandle(name); return await fh.getFile(); } catch { return null; }
 }
 async function writeFile(path, data) {
@@ -1955,8 +1957,11 @@ async function conectarWeb(fromClick) {
     let raiz = localStorage.getItem('gfsRaiz') || await GFS.buscarRaiz();
     if (!raiz) { raiz = prompt('No encontré la carpeta "Project Controller" en tu OneDrive. Escribe su ruta dentro de OneDrive:', 'Desktop/Project Controller'); if (!raiz) { setFolder(false); return; } }
     dirHandle = await GFS.abrirRaiz(raiz); localStorage.setItem('gfsRaiz', raiz);
-    setFolder(true);
-    await cargarTodo();
+    setFolder(true); $('folderTxt').textContent = 'Cargando datos de OneDrive…';
+    let c0 = cfg; try { const f0 = await readFile(CFG_PATH); if (f0) c0 = Object.assign({}, DEFAULT_CFG, JSON.parse(await f0.text())); PRE.set(CFG_PATH, Promise.resolve(f0)); } catch { }
+    [c0.registroRemesas, c0.registro, c0.bitacora || '05_Control/Bitacora.csv', c0.actas || '05_Control/Actas.csv', c0.despliegue || '05_Control/Despliegue.csv', c0.recursos || '05_Control/Recursos.csv',
+     c0.actividades || '05_Control/Actividades.csv', c0.recurrentes || '05_Control/Actividades_Recurrentes.csv', c0.plantilla].filter(Boolean).forEach(r => { if (!PRE.has(r)) PRE.set(r, (async () => { try { const { dir, name } = split(r); const d = await getDir(dir, false); return await (await d.getFileHandle(name)).getFile(); } catch { return null; } })()); });
+    await cargarTodo(); PRE.clear(); setFolder(true);
     if (!cfg.proveedores.length && !cfg.mercados.length) alertBox($('resultado'), 'err', `Inicié sesión, pero no pude leer la configuración (${esc(CFG_PATH)}) dentro de "${esc(raiz)}" en tu OneDrive. Revisa que la carpeta ya esté sincronizada.`);
   } catch (e) { setFolder(false); alertBox($('resultado'), 'err', 'No se pudo abrir tu OneDrive: ' + esc(e.message || String(e))); }
 }
