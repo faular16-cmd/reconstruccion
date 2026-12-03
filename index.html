@@ -1765,8 +1765,13 @@ const GFS = (() => {
   class Archivo {
     constructor(base, ruta, nombre, meta) { this.kind = 'file'; this.base = base; this.ruta = ruta; this.name = nombre; this.meta = meta; }
     async getFile() {
-      const r = await api(urlRuta(this.base, this.ruta, '/content'));
-      if (!r.ok) throw new DOMException('No se pudo leer ' + this.ruta + ' (' + r.status + ')', 'NotFoundError');
+      // OneDrive personal: /content redirige a un servidor sin CORS; se usa el enlace de descarga directa del archivo
+      const m = await api(urlRuta(this.base, this.ruta));
+      if (!m.ok) throw new DOMException('No se pudo leer ' + this.ruta + ' (' + m.status + ')', 'NotFoundError');
+      const j = await m.json(); this.meta = j;
+      const dl = j['@microsoft.graph.downloadUrl'];
+      const r = dl ? await fetch(dl, { cache: 'no-store' }) : await api(urlRuta(this.base, this.ruta, '/content'));
+      if (!r.ok) throw new DOMException('No se pudo descargar ' + this.ruta + ' (' + r.status + ')', 'NotFoundError');
       const b = await r.blob(); return new File([b], this.name, { lastModified: this.meta && this.meta.lastModifiedDateTime ? Date.parse(this.meta.lastModifiedDateTime) : Date.now() });
     }
     async createWritable() {
@@ -1952,6 +1957,7 @@ async function conectarWeb(fromClick) {
     dirHandle = await GFS.abrirRaiz(raiz); localStorage.setItem('gfsRaiz', raiz);
     setFolder(true);
     await cargarTodo();
+    if (!cfg.proveedores.length && !cfg.mercados.length) alertBox($('resultado'), 'err', `Inicié sesión, pero no pude leer la configuración (${esc(CFG_PATH)}) dentro de "${esc(raiz)}" en tu OneDrive. Revisa que la carpeta ya esté sincronizada.`);
   } catch (e) { setFolder(false); alertBox($('resultado'), 'err', 'No se pudo abrir tu OneDrive: ' + esc(e.message || String(e))); }
 }
 async function conectar(fromClick) {
