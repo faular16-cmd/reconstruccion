@@ -47,7 +47,7 @@
   body.lectura #atNuevaBtn,body.lectura #atMarme,body.lectura .dp-chk,body.lectura #btnFolder+*{display:none!important}
   body.lectura nav button:not([data-tab=dashboard]):not([data-tab=actas]):not([data-tab=despliegue]){display:none!important}
   body.lectura #tab-actas tr.ac-row,body.lectura .dp-c{cursor:default!important}
-  body.lectura [data-dpred]{pointer-events:none;border-color:transparent;background:transparent;appearance:none;-webkit-appearance:none}
+  body.lectura [data-dpred],body.lectura [data-dpplan]{pointer-events:none;border-color:transparent;background:transparent;appearance:none;-webkit-appearance:none}
   .dir-banner{display:none} body.lectura .dir-banner{display:block;background:#eef4fb;color:#2f5d8a;border:1px solid #b9cfe8;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:13px}
 
   /* ===== teléfono ===== */
@@ -87,6 +87,9 @@
   .dp-st i{display:block;height:4px;border-radius:2px;margin-top:6px}
   .dp-st.iz i{background:#2f6fb0} .dp-st.mm i{background:#d0731c} .dp-st.am i{background:#7a3a96} .dp-st.fin i{background:#2e9e44}
   .dp-st.iz b{color:#2f6fb0} .dp-st.mm b{color:#b35c00} .dp-st.am b{color:#7a3a96} .dp-st.fin b{color:#25803a}
+  .dp-plan{background:#f3f8f8} th.dp-plan{white-space:nowrap;font-size:11.5px}
+  .dp-pin{font-size:12px;padding:3px 4px;border:1px solid var(--linea);border-radius:6px;width:122px;background:#fff}
+  .dp-pin.venc{border-color:#d62828;background:#fdecec;color:#b11f1f;font-weight:700} .dp-pin.ok{border-color:#2e9e44;background:#eef8ef}
   .dp-st.sel{border-color:#1f8a8a;box-shadow:0 0 0 3px #1f8a8a22} .dp-st.cero{opacity:.55}
   .dp-ow{display:inline-block;padding:1px 7px;border-radius:8px;font-size:10.5px;font-weight:700;color:#fff;margin-left:4px} .dp-ow.iz{background:#2f6fb0} .dp-ow.mm{background:#d0731c} .dp-ow.am{background:#7a3a96}
   #dpTabla th,#dpTabla td{text-align:center;padding:5px 4px} #dpTabla td:nth-child(-n+2){text-align:left}
@@ -222,12 +225,12 @@
   #acPor tr.ac-nd td{color:#9aa09a}
   #acPorCard.sin-est .ac-est{display:none}
   #dbKpis .kpi{text-align:center} #dbKpis .kpi small{font-weight:800;letter-spacing:.7px}
-  .db-merc{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+  .db-merc{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
   .db-merc > div{background:var(--blanco);border:1px solid var(--linea);border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}
   .db-merc b{font-size:38px;line-height:1;font-weight:800}
   .db-merc small{display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#375623}
   .db-merc span.nm{display:block;font-size:13.5px;font-weight:600;color:#1f2a1a;margin-top:3px;line-height:1.45}
-  .db-merc .dm-t{border-width:2px!important} .db-merc .dm-t small{color:#1f7a33} .db-merc .dm-p{border-width:2px!important} .db-merc .dm-p small{color:#8a6200}
+  .db-merc .dm-t{border-width:2px!important} .db-merc .dm-t small{color:#1f7a33} .db-merc .dm-p{border-width:2px!important} .db-merc .dm-p small{color:#8a6200} .db-merc .dm-i{border-width:2px!important} .db-merc .dm-i small{color:#2f5f8a}
   #dbKpis{display:block} #dbKpis .db-3col{display:grid;grid-template-columns:repeat(4,1fr);gap:14px} #dbKpis .db-h{text-align:center;font-weight:800;font-size:15px;letter-spacing:1.5px;text-transform:uppercase;padding-bottom:4px;border-bottom:2px solid;margin-bottom:-4px} #dbKpis .db-3col>.kpi:nth-child(4n+1){background:#eef4fb;border-color:#b9cfe8;border-top:4px solid #2f6fb0} #dbKpis .db-3col>.kpi:nth-child(4n+1) small{color:#2f6fb0}
  #dbKpis .db-3col>.kpi:nth-child(4n+2){background:#eef8ef;border-color:#bfe0c4;border-top:4px solid #2e9e44} #dbKpis .db-3col>.kpi:nth-child(4n+2) small{color:#25803a}
  #dbKpis .db-3col>.kpi:nth-child(4n+3){background:#f5effa;border-color:#dccbe9;border-top:4px solid #7a3a96} #dbKpis .db-3col>.kpi:nth-child(4n+3) small{color:#7a3a96}
@@ -678,7 +681,7 @@
   </div>
   <div style="overflow-x:auto"><table id="dpTabla"><thead id="dpHead"></thead><tbody id="dpBody"></tbody></table></div>
   <div id="dpRes"></div>
-  <p class="muted" style="margin-top:8px">Clic en un círculo para marcar la etapa como hecha (con la fecha de hoy). Clic en una etapa hecha para cambiar su fecha o desmarcarla. "Fusiones en HUB" solo aplica a ramas tradicionales e "Instalación de R-OLT´s" solo a ramas R-OLT; cambia el tipo de red en la columna Red.</p>
+  <p class="muted" style="margin-top:8px">Clic en un círculo para marcar la etapa como hecha (con la fecha de hoy). Clic en una etapa hecha para cambiar su fecha o desmarcarla. "Fusiones en HUB" solo aplica a ramas tradicionales e "Instalación de R-OLT´s" solo a ramas R-OLT; cambia el tipo de red en la columna Red. Las fechas plan se capturan por nodo: en rojo si ya pasó la fecha y la etapa (Envío de diseños, Envío de materiales o Liberación) no está hecha; en verde si ya se cumplió.</p>
  </div>
  <div id="dpPop" class="dp-pop hidden"></div>
 </section>
@@ -2646,12 +2649,12 @@ function pintarDashboard() {
     $('dbBit').innerHTML = ab.length ? `<div class="aviso ${ven.length ? 'err' : 'warn'}" style="margin:0 0 14px;cursor:pointer" onclick="document.querySelector('nav button[data-tab=bitacora]').click()">Bitácora: <b>${ab.length}</b> pendiente${ab.length > 1 ? 's' : ''} abierto${ab.length > 1 ? 's' : ''}${ven.length ? `, <b>${ven.length} vencido${ven.length > 1 ? 's' : ''}</b>` : ''}. <span class="chip-link">Ver pendientes</span></div>` : ''; }
   const M = mercadosDash();
   const filas = M.map(m => {
-    const d = datosMercado(m), c = costosReales(m), dev = d.estatus !== 'Terminado';
+    const d = datosMercado(m), c = costosReales(m), dev = d.estatus !== 'Terminado', pi = d.estatus === 'Por iniciar';
     c.retPP = calcRetenciones(m, '').reduce((a, x) => a + x.S.pp, 0); c.fin = c.total + c.retPP;
     const mEst = d.venta && d.costoEst != null ? (d.venta - d.costoEst) / d.venta : null;
     const am = actasMercado(m), deActas = am.conIVA > 0, actaT = deActas ? am.sinIVA : (+d.acta || null), actaIVA = deActas ? am.conIVA : (+d.acta ? Math.round(+d.acta * 116) / 100 : null);
     const mReal = actaT ? (actaT - c.total) / actaT : null;
-    return { m, d, c, dev, mEst, mReal, am, deActas, actaT, actaIVA, consumo: d.costoEst ? c.total / d.costoEst : null };
+    return { m, d, c, dev, pi, mEst, mReal, am, deActas, actaT, actaIVA, consumo: d.costoEst ? c.total / d.costoEst : null };
   });
   const S = k => filas.reduce((a, f) => a + (+f.d[k] || 0), 0);
   const venta = S('venta'), costoEst = filas.reduce((a, f) => a + (f.d.costoEst != null ? +f.d.costoEst : 0), 0), faltaEst = filas.filter(f => f.d.costoEst == null).length;
@@ -2660,10 +2663,11 @@ function pintarDashboard() {
   const ventaConEst = filas.filter(f => f.d.costoEst != null && +f.d.venta).reduce((a, f) => a + (+f.d.venta || 0), 0);
   const costoConVenta = filas.filter(f => f.d.costoEst != null && +f.d.venta).reduce((a, f) => a + +f.d.costoEst, 0);
   const mEstG = ventaConEst && costoConVenta ? (ventaConEst - costoConVenta) / ventaConEst : null, realConActa = filas.filter(f => f.actaT).reduce((a, f) => a + f.c.total, 0), mRealG = acta ? (acta - realConActa) / acta : null;
-  { const T = filas.filter(f => !f.dev), P = filas.filter(f => f.dev), nm = A => A.map(f => esc(f.m)).join(' · ');
+  { const T = filas.filter(f => !f.dev), P = filas.filter(f => f.dev && !f.pi), I = filas.filter(f => f.pi), nm = A => A.map(f => esc(f.m)).join(' · ');
     $('dbMerc').innerHTML = `<div title="${nm(filas)}"><b style="color:var(--verde)">${filas.length}</b><div><small>Mercados</small><span class="nm">en el proyecto</span></div></div>
       <div class="dm-t" title="${nm(T)}" style="border-color:#2e9e44;background:#eef8ef"><b style="color:#2e9e44">${T.length}</b><div><small>Terminados</small><span class="nm">${nm(T) || '—'}</span></div></div>
-      <div class="dm-p" title="${nm(P)}" style="border-color:#e0a100;background:#fdf6e3"><b style="color:#b07d00">${P.length}</b><div><small>En proceso</small><span class="nm">${nm(P) || '—'}</span></div></div>`; }
+      <div class="dm-p" title="${nm(P)}" style="border-color:#e0a100;background:#fdf6e3"><b style="color:#b07d00">${P.length}</b><div><small>En proceso</small><span class="nm">${nm(P) || '—'}</span></div></div>
+      <div class="dm-i" title="${nm(I)}" style="border-color:#4a7fb0;background:#eef4fa"><b style="color:#2f5f8a">${I.length}</b><div><small>Por iniciar</small><span class="nm">${nm(I) || '—'}</span></div></div>`; }
   const tile = (t, v, sub, pend, tip) => `<div class="kpi${pend ? ' pend' : ''}"${tip ? ` title="${esc(tip)}"` : ''}><small>${t}</small><b>${v}</b>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
   const AC = (() => { const vis = new Set(), A = []; atUnidades().forEach(r => { const k = atGrupoKey(r) || r.ID; if (vis.has(k)) return; vis.add(k); if (r.Estatus) A.push(r); });
       const grp = f => { const L2 = A.filter(f); return { n: L2.length, m: L2.reduce((a, r) => a + (+r.Monto || 0), 0), det: L2.map(r => `${r.Subproyecto} ${r.Folio || r.Rama_Nodo}`).join(' · ') }; };
@@ -2698,10 +2702,10 @@ function pintarDashboard() {
   const mt = f => { if (f.consumo == null) return '<span class="muted">—</span>'; const cl = f.consumo > 1 ? 'over' : f.consumo >= 0.8 ? 'warn' : '', col = cl === 'over' ? '#d62828' : cl === 'warn' ? '#b07d00' : '';
     return `<div style="display:flex;align-items:center;gap:8px;justify-content:center"><div class="meter ${cl}"><i style="width:${Math.min(100, f.consumo * 100)}%"></i></div><span class="muted"${col ? ` style="color:${col};font-weight:700"` : ''}>${pct(f.consumo)}</span></div>`; };
   const mr = (v, e2) => v == null ? '<span class="muted">—</span>' : `<span style="color:${colMargen(v, e2)};font-weight:700">${pct(v)}</span>`;
-  const orden = [...filas.filter(f => f.dev), ...filas.filter(f => !f.dev)];
+  const grupoDb = f => f.pi ? 'Por iniciar' : f.dev ? 'En proceso' : 'Terminados';
+  const orden = [...filas.filter(f => f.dev && !f.pi), ...filas.filter(f => f.pi), ...filas.filter(f => !f.dev)];
   const dash = v => v == null ? '<span class="muted">—</span>' : v;
-  let sepHecho = false;
-  $('dbTabla').innerHTML = orden.map((f, i) => (!f.dev && !sepHecho && (sepHecho = true) ? `<tr class="db-sep"><td colspan="9">Terminados</td></tr>` : (i === 0 && f.dev ? `<tr class="db-sep"><td colspan="9">En proceso</td></tr>` : '')) + `<tr><td><b>${esc(f.m)}</b></td><td><span class="tag" style="white-space:nowrap;${f.dev ? 'background:#fdf1d6;color:#9a6a00' : 'background:#2e9e44;color:#fff;font-weight:600'}">${esc(f.d.estatus)}</span></td>
+  $('dbTabla').innerHTML = orden.map((f, i) => (i === 0 || grupoDb(orden[i - 1]) !== grupoDb(f) ? `<tr class="db-sep"><td colspan="9">${grupoDb(f)}</td></tr>` : '') + `<tr><td><b>${esc(f.m)}</b></td><td><span class="tag" style="white-space:nowrap;${f.pi ? 'background:#e3edf7;color:#2f5f8a' : f.dev ? 'background:#fdf1d6;color:#9a6a00' : 'background:#2e9e44;color:#fff;font-weight:600'}">${esc(f.d.estatus)}</span></td>
     <td class="num">${f.d.costoEst != null ? fmt(+f.d.costoEst) : '<span class="muted">pendiente</span>'}</td><td class="num">${fmt(f.c.total)}</td><td class="num" title="Costo al momento ${fmt(f.c.total)} + retenciones por pagar ${fmt(f.c.retPP)}">${fmt(f.c.fin)}</td><td>${mt(f)}</td>
     <td class="num">${dash(pct(f.mEst))}</td><td class="num">${mr(f.mReal, f.mEst)}</td><td class="num">${f.actaIVA ? fmt(f.actaIVA) + `<div class="bt-det">${f.deActas ? (f.am.adC ? `contrato ${fmt(f.am.conC)}<br>+ adic. ${fmt(f.am.adC)}` : '') + (f.am.nodosCon < f.am.nodosTot ? `<br><span style="color:var(--ambar)">${f.am.nodosCon} de ${f.am.nodosTot} nodos con monto</span>` : '') : 'valor manual × 1.16'}</div>` : '<span class="muted">—</span>'}</td></tr>`).join('');
   $('dbPie').innerHTML = `<tr><td colspan="2"><b>Proyecto completo</b></td><td class="num"><b>${costoEst ? fmt(costoEst) : '—'}</b></td><td class="num"><b>${fmt(real)}</b></td><td class="num"><b>${fmt(finTot)}</b></td><td>${mt({ consumo: costoEst ? real / costoEst : null })}</td><td class="num"><b>${dash(pct(mEstG))}</b></td><td class="num">${mr(mRealG, mEstG)}</td><td class="num"><b>${actaIVA ? fmt(actaIVA) : '—'}</b></td></tr>`;
@@ -2713,7 +2717,7 @@ function pintarDashboard() {
         <div class="b" style="width:${w(f.c.fin)};background:${excF ? '#f08080' : '#9cc58a'}" title="Costo al finalizar ${fmt(f.c.fin)}${est ? ' · ' + pct(f.c.fin / est) + ' del estimado' : ''}"></div></div>`; }).join(''); }
   $('dbDetalle').innerHTML = orden.map(f => `<tr><td>${esc(f.m)}</td><td class="num">${fmt(f.c.sub)}</td><td class="num">${fmt(f.c.dir)}</td><td class="num">${fmt(f.c.ind)}</td><td class="num"><b>${fmt(f.c.total)}</b></td><td class="num">${fmt(f.c.retPP)}</td><td class="num"><b>${fmt(f.c.fin)}</b></td><td class="num">${f.c.nEst}</td><td class="num">${f.c.nRem}</td></tr>`).join('');
   const inp = (m, k, v) => `<input class="dash-in money-in" type="text" inputmode="decimal" data-m="${esc(m)}" data-k="${k}" value="${v == null || v === '' ? '' : fmtMoneda(+v)}" placeholder="$0.00">`;
-  $('dbDatos').innerHTML = filas.map(f => `<tr><td>${esc(f.m)}</td><td><select data-m="${esc(f.m)}" data-k="estatus"><option${f.dev ? ' selected' : ''}>En proceso</option><option${f.dev ? '' : ' selected'}>Terminado</option></select></td>
+  $('dbDatos').innerHTML = filas.map(f => `<tr><td>${esc(f.m)}</td><td><select data-m="${esc(f.m)}" data-k="estatus">${['Por iniciar', 'En proceso', 'Terminado'].map(o => `<option${(f.pi ? 'Por iniciar' : f.dev ? 'En proceso' : 'Terminado') === o ? ' selected' : ''}>${o}</option>`).join('')}</select></td>
     <td class="num">${inp(f.m, 'venta', f.d.venta)}</td><td class="num">${inp(f.m, 'costoEst', f.d.costoEst)}</td><td class="num">${f.deActas ? `<b>${fmt(f.am.conIVA)}</b> <span class="bt-det">con IVA</span><div class="bt-det">${fmt(f.am.sinIVA)} sin IVA${f.am.adC ? ` · adic. ${fmt(f.am.adC)} con IVA` : ''}</div>` : '<span class="muted">sin montos capturados</span>'}</td><td class="num">${inp(f.m, 'acta', f.d.acta)}${f.deActas && +f.d.acta ? '<div class="bt-det">no se usa (hay montos en Estatus Actas)</div>' : ''}</td></tr>`).join('');
 }
 const fmtMoneda = v => '$' + (+v).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -2782,7 +2786,7 @@ function pintarAnalisis() {
     const conEst = !merc;
     $('acPorCard').classList.toggle('sin-est', !conEst);
     const nCols = conEst ? 10 : 8;
-    filas.forEach(f => { f.est = conEst && datosMercado(f.k).costoEst != null ? +datosMercado(f.k).costoEst : null; f.dev = conEst && datosMercado(f.k).estatus !== 'Terminado'; f.nd = conEst && f.t === 0; });
+    filas.forEach(f => { f.est = conEst && datosMercado(f.k).costoEst != null ? +datosMercado(f.k).costoEst : null; f.dev = conEst && datosMercado(f.k).estatus !== 'Terminado'; f.pi = conEst && datosMercado(f.k).estatus === 'Por iniciar'; f.nd = conEst && f.t === 0; });
     const consT = (a, b) => { if (!b) return '<span class="muted">—</span>'; const r = a / b, cl = r > 1 ? ' over' : r >= .8 ? ' warn' : ''; return `<div style="display:flex;align-items:center;gap:6px;justify-content:center"><span style="min-width:44px;text-align:right${r > 1 ? ';color:#d62828;font-weight:700' : ''}">${(r * 100).toFixed(1)}%</span><div class="meter${cl}" style="min-width:60px;flex:1"><i style="width:${Math.min(100, r * 100)}%"></i></div></div>`; };
     const finCel = f => Math.abs(f.fin - f.t) < 0.5 ? `<span class="muted" title="Sin retenciones por pagar: igual al costo real">—</span>` : fmt(f.fin);
     // orden: nombre | est | real | % consumido | al finalizar | subcontrato | directos | indirectos | participación | barra
@@ -2796,9 +2800,10 @@ function pintarAnalisis() {
     const desc = A => A.sort((a, b) => (a.nd - b.nd) || (b.t - a.t));
     let html;
     if (conEst) {
-      const P = desc(filas.filter(f => f.dev)), T = filas.filter(f => !f.dev).sort((a, b) => (a.nd - b.nd) || (a.t - b.t));
+      const P = desc(filas.filter(f => f.dev && !f.pi)), I = filas.filter(f => f.pi), T = filas.filter(f => !f.dev).sort((a, b) => (a.nd - b.nd) || (a.t - b.t));
       html = (T.length ? `<tr class="db-sep"><td colspan="${nCols}">Terminados</td></tr>` + T.map(fila).join('') + subt('terminados', T) : '') +
-             (P.length ? `<tr class="db-sep"><td colspan="${nCols}">En proceso</td></tr>` + P.map(fila).join('') + subt('en proceso', P) : '');
+             (P.length ? `<tr class="db-sep"><td colspan="${nCols}">En proceso</td></tr>` + P.map(fila).join('') + subt('en proceso', P) : '') +
+             (I.length ? `<tr class="db-sep"><td colspan="${nCols}">Por iniciar</td></tr>` + I.map(fila).join('') : '');
     } else html = filas.map(fila).join('');
     $('acPor').innerHTML = html +
       (Math.abs(sinRama) > 0.5 ? row('', `<span class="muted">${merc ? 'Sin rama asignada' : 'Sin subproyecto asignado'}</span>`, '', fmt(sinRama), '', '', '', '', '', '', pc(sinRama, tot), '') : '');
@@ -2981,7 +2986,7 @@ async function recGuardar() {
 }
 // crea las tarjetas de las recurrentes desde su última generación hasta hoy (las que no se hicieron se arrastran como las demás)
 async function recGenerar() {
-  if (!dirHandle) return;
+  if (!dirHandle) return; await maRecargar();
   const hoy = hoyISO(); let nuevas = 0, cambio = false;
   for (const r of recurrentes) {
     if (r.Activa === 'No') continue;
@@ -3021,7 +3026,27 @@ async function maGuardar() {
   try { await writeFile(cfg.actividades || '05_Control/Actividades.csv', txt); return true; }
   catch (e) { alertBox($('maRes'), 'err', 'No se pudo guardar. ¿Está abierto Actividades.csv en Excel? ' + esc(e.message)); return false; }
 }
-async function maCambio(fn) { const antes = JSON.stringify(actividades); fn(); if (!(await maGuardar())) actividades = JSON.parse(antes); else $('maRes').innerHTML = ''; pintarActividades(); }
+// vuelve a leer Actividades.csv y Recurrentes del disco/OneDrive (por si se cambiaron desde el teléfono u otra pestaña)
+let maLeido = { a: 0, r: 0 };
+async function maRecargar(forzar) {
+  if (!dirHandle || DIR) return false;
+  try {
+    const fa = await readFile(cfg.actividades || '05_Control/Actividades.csv'), fr = await readFile(cfg.recurrentes || '05_Control/Actividades_Recurrentes.csv');
+    const ta = fa ? await fa.text() : null, tr = fr ? await fr.text() : null;
+    const ka = ta == null ? 0 : ta.length + '|' + (fa.lastModified || 0), kr = tr == null ? 0 : tr.length + '|' + (fr.lastModified || 0);
+    if (!forzar && ka === maLeido.a && kr === maLeido.r) return false;
+    maLeido = { a: ka, r: kr };
+    if (ta != null) actividades = parseCSV(ta);
+    if (tr != null) recurrentes = parseCSV(tr);
+    return true;
+  } catch { return false; }
+}
+const maVisible = () => !$('tab-actividades').classList.contains('hidden');
+async function maRefrescar() { if (maVisible() && maNotaAbierta == null && maEdit == null && await maRecargar()) pintarActividades(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) maRefrescar(); });
+window.addEventListener('focus', maRefrescar);
+setInterval(() => { if (!document.hidden) maRefrescar(); }, 60000);
+async function maCambio(fn) { await maRecargar(); const antes = JSON.stringify(actividades); fn(); if (!(await maGuardar())) actividades = JSON.parse(antes); else $('maRes').innerHTML = ''; pintarActividades(); }
 // qué tarjetas se ven en un día
 function maDelDia(dia) {
   const hoy = hoyISO(), f = $('maFiltro').value;
@@ -3034,6 +3059,8 @@ let recUlt = '';
 function pintarActividades() {
   const hoy = hoyISO(); if (!maDia) maDia = hoy;
   if (recUlt !== hoy + recurrentes.length && dirHandle && recurrentes.length) { recUlt = hoy + recurrentes.length; recGenerar().then(() => pintarActividades()); }
+  { let av = $('maSinCarpeta'); if (!av) { av = document.createElement('div'); av.id = 'maSinCarpeta'; $('tab-actividades').prepend(av); }
+    av.innerHTML = dirHandle || DIR ? '' : `<div class="aviso warn" style="margin:0 0 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap"><span>⚠️ <b>La carpeta no está conectada</b>, por eso no ves tus actividades. Tus datos están a salvo en Actividades.csv.</span><button class="btn prim peq" style="width:auto" onclick="$('btnFolder').click()">Conectar carpeta</button></div>`; }
   pintarRecurrentes(); if (!$('maFecha').value) $('maFecha').value = hoy;
   const subs = ['General', ...cfg.mercados.map(m => m.nombre)];
   const keep = (id, html) => { const v = $(id).value; $(id).innerHTML = html; if ([...$(id).options].some(o => o.value === v)) $(id).value = v; };
@@ -3086,6 +3113,7 @@ async function maAgregar() {
     const dias = [...$('maDias').querySelectorAll('button.on[data-d]')].map(b => b.dataset.d);
     if (!dias.length) return alertBox($('maRes'), 'err', 'Elige al menos un día para la actividad recurrente.');
     if (!dirHandle) return alertBox($('maRes'), 'err', 'Conecta la carpeta Project Controller para guardar tus actividades.');
+    await maRecargar();
     const r = { ID: 'R' + Date.now(), Texto: t, Prioridad: maPrio, Subproyecto: $('maSub').value, Dias: dias.join(','), Desde: f, Activa: 'Sí', Generada_Hasta: '', Creada: ahoraTxt() };
     recurrentes.push(r);
     if (!(await recGuardar())) { recurrentes.pop(); return; }
@@ -3104,7 +3132,7 @@ $('maRepite').addEventListener('change', () => { $('maDias').classList.toggle('h
   if ($('maRepite').checked && !$('maDias').querySelector('button.on')) { const d = isoDow($('maFecha').value || hoyISO()); $('maDias').querySelector(`button[data-d="${d}"]`).classList.add('on'); } maRepTexto(); });
 $('maDias').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.preset) { const p = b.dataset.preset.split(','); $('maDias').querySelectorAll('button[data-d]').forEach(x => x.classList.toggle('on', p.includes(x.dataset.d))); } else b.classList.toggle('on'); maRepTexto(); });
-$('maRecList').addEventListener('click', async e => { const t = e.target.closest('[data-rd],[data-rp],[data-rx]'); if (!t) return; const id = t.dataset.rd || t.dataset.rp || t.dataset.rx, r = recurrentes.find(x => x.ID === id); if (!r) return;
+$('maRecList').addEventListener('click', async e => { const t = e.target.closest('[data-rd],[data-rp],[data-rx]'); if (!t) return; await maRecargar(); const id = t.dataset.rd || t.dataset.rp || t.dataset.rx, r = recurrentes.find(x => x.ID === id); if (!r) return;
   const antes = JSON.stringify(recurrentes);
   if (t.dataset.rd) { const s2 = new Set(r.Dias.split(',')); s2.has(t.dataset.d) ? s2.delete(t.dataset.d) : s2.add(t.dataset.d); if (!s2.size) return; r.Dias = [...s2].sort().join(','); }
   else if (t.dataset.rp) r.Activa = r.Activa === 'No' ? 'Sí' : 'No';
@@ -3389,7 +3417,7 @@ $('tab-recursos').addEventListener('click', e => { const b = e.target.closest('b
 /* ---------- estatus de actas (por nodo) ---------- */
 const ACTA_COLS = ['ID', 'Subproyecto', 'Rama_Nodo', 'Tipo', 'Manual', 'Folio', 'OC', 'Factura', 'Fecha_Factura', 'Fecha_Pago', 'Estatus', 'Fecha_Compromiso', 'Monto', 'Jira', 'NR', 'Responsable', 'Notas', 'Historial', 'Actualizado'];
 const AT_WIP = e => ['', 'En despliegue', 'Despliegue terminado', 'En elaboración', 'En correcciones'].includes(e || '');  // WIP: aún no entra a cobro con Cliente
-const AT_CONFECHA = e => ['En despliegue', 'Despliegue terminado', 'En elaboración'].includes(e);
+const AT_CONFECHA = e => ['', 'En despliegue', 'Despliegue terminado', 'En elaboración'].includes(e || '');
 const ACTA_EST = ['En despliegue', 'Despliegue terminado', 'En elaboración', 'En validación del supervisor', 'VoBo Mantenimiento', 'En validación de la gerencia', 'Pendiente Jira', 'Jira Liberado', 'Pendiente NR', 'NR Liberado', 'Pagado'];
 const ACTA_RENOMBRE = { 'En validación de Gerencia': 'En validación de la gerencia', 'Jira generado': 'Jira Liberado', 'NR liberado': 'NR Liberado' };
 const atEtapas = sub => ACTA_EST.filter(e2 => e2 !== 'VoBo Mantenimiento' || /aguascalientes/i.test(sub || ''));  // VoBo Mantenimiento solo aplica a Aguascalientes
@@ -3738,7 +3766,8 @@ const DP_ETAPAS = [
   { n: 'Recorrido de validación', o: 'am' }, { n: 'Inicio de despliegue', o: 'mm' }, { n: 'Tendido de fibra', o: 'mm' }, { n: 'Fusiones en HUB', o: 'mm', red: 'Tradicional' },
   { n: 'Instalación de R-OLT´s', o: 'mm', red: 'R-OLT' }, { n: 'Asignación de hilos', o: 'iz' }, { n: 'Verificación de correspondencias', o: 'am' }, { n: 'Toma de potencias', o: 'mm' }, { n: 'Liberación', o: 'mm' }];
 const DP_OWN = { iz: 'Cliente', mm: 'MARME', am: 'Cliente – Contratista' };
-const DP_COLS = ['ID', 'Subproyecto', 'Rama_Nodo', 'Red', 'Fechas', 'Notas', 'Actualizado'];
+const DP_COLS = ['ID', 'Subproyecto', 'Rama_Nodo', 'Red', 'Plan_Disenos', 'Plan_Materiales', 'Plan_Entrega', 'Fechas', 'Notas', 'Actualizado'];
+const DP_PLAN = [{ k: 'Plan_Disenos', n: 'Fecha plan de entrega de diseños', c: 'Plan diseños', i: 2 }, { k: 'Plan_Materiales', n: 'Fecha plan de entrega de materiales', c: 'Plan materiales', i: 3 }, { k: 'Plan_Entrega', n: 'Fecha plan de entrega', c: 'Plan entrega', i: 12 }];
 let dpFiltro = null, dpPopAbierto = null;
 const dpFechas = r => { const o = {}; (r.Fechas || '').split(';').filter(Boolean).forEach(x => { const [k, v] = x.split(':'); o[+k] = v; }); return o; };
 const dpSetFechas = (r, o) => { r.Fechas = Object.keys(o).sort((a, b) => a - b).map(k => k + ':' + o[k]).join(';'); };
@@ -3751,7 +3780,7 @@ function dpUnidades() {
 function dpEstado(r) { const f = dpFechas(r); const ap = DP_ETAPAS.map((_, i) => i).filter(i => dpAplica(r, i)); const hechas = ap.filter(i => f[i]).length; const cur = ap.find(i => !f[i]); return { f, ap, hechas, cur: cur == null ? -1 : cur, pct: ap.length ? hechas / ap.length : 0 }; }
 async function dpGuardar() {
   if (!dirHandle) { alertBox($('dpRes'), 'err', 'Conecta la carpeta Project Controller para guardar el avance de despliegue.'); return false; }
-  const filas = despliegue.filter(r => r.Fechas || r.Notas || (r.Red && r.Red !== 'Tradicional'));
+  const filas = despliegue.filter(r => r.Fechas || r.Notas || (r.Red && r.Red !== 'Tradicional') || DP_PLAN.some(p => r[p.k]));
   const txt = '﻿' + csvLine(DP_COLS) + '\r\n' + filas.map(r => csvLine(DP_COLS.map(k => r[k] ?? ''))).join('\r\n') + (filas.length ? '\r\n' : '');
   try { await writeFile(cfg.despliegue || '05_Control/Despliegue.csv', txt); $('dpRes').innerHTML = ''; return true; }
   catch (e) { alertBox($('dpRes'), 'err', 'No se pudo guardar. ¿Está abierto Despliegue.csv en Excel? ' + esc(e.message)); return false; }
@@ -3780,14 +3809,15 @@ function pintarDespliegue() {
   // tabla
   const L = dpFiltro == null ? E : E.filter(x => x.s.cur === dpFiltro);
   $('dpN').textContent = `(${L.length} de ${tot})`;
-  $('dpHead').innerHTML = `<tr><th class="gen">Subproyecto</th><th class="gen">Rama / nodo</th><th class="gen">Red</th>${DP_ETAPAS.map((e, i) => `<th class="st ${e.o}" title="${DP_OWN[e.o]}">${i + 1}. ${esc(e.n)}</th>`).join('')}<th class="gen">Avance</th><th class="gen">Etapa actual</th></tr>`;
+  $('dpHead').innerHTML = `<tr><th class="gen">Subproyecto</th><th class="gen">Rama / nodo</th><th class="gen">Red</th>${DP_PLAN.map(p => `<th class="gen dp-plan" title="${p.n}">${p.c}</th>`).join('')}${DP_ETAPAS.map((e, i) => `<th class="st ${e.o}" title="${DP_OWN[e.o]}">${i + 1}. ${esc(e.n)}</th>`).join('')}<th class="gen">Avance</th><th class="gen">Etapa actual</th></tr>`;
   let prevR = '';
   $('dpBody').innerHTML = L.length ? L.map(({ r, s }) => { const k = r.Subproyecto + r._rama, nuevaR = k !== prevR; prevR = k;
     const act = s.cur === -1 ? '<span class="dp-act fin">✓ Liberado</span>' : `<span class="dp-act ${DP_ETAPAS[s.cur].o}">${esc(DP_ETAPAS[s.cur].n)}</span>`;
     return `<tr class="${nuevaR ? 'dp-r1' : ''}"><td>${nuevaR ? tagMerc(r.Subproyecto) : ''}</td><td><span class="hs-rn">${esc(r.Rama_Nodo)}</span></td><td><select data-dpred="${esc(r.ID)}"><option${(r.Red || 'Tradicional') === 'Tradicional' ? ' selected' : ''}>Tradicional</option><option${r.Red === 'R-OLT' ? ' selected' : ''}>R-OLT</option></select></td>` +
+      DP_PLAN.map(p => { const v = r[p.k] || '', venc = v && !s.f[p.i] && v < hoyISO(); return `<td class="dp-plan"><input type="date" class="dp-pin${venc ? ' venc' : ''}${v && s.f[p.i] ? ' ok' : ''}" data-dpplan="${esc(r.ID)}|${p.k}" value="${esc(v)}" title="${p.n}${venc ? ' · VENCIDA: la etapa aún no está hecha' : ''}${v && s.f[p.i] ? ' · real: ' + fechaMX(s.f[p.i]) : ''}"></td>`; }).join('') +
       DP_ETAPAS.map((e, i) => !dpAplica(r, i) ? '<td><span class="dp-na" title="No aplica">—</span></td>' : `<td><span class="dp-c${s.f[i] ? ' ok' : ''}${s.cur === i ? ' cur' : ''}" data-dpc="${esc(r.ID)}|${i}" title="${esc(e.n)}${s.f[i] ? ' · ' + fechaMX(s.f[i]) : ' · pendiente'}"></span>${s.f[i] ? `<span class="dp-f">${fechaMX(s.f[i]).slice(0, 5)}</span>` : ''}</td>`).join('') +
       `<td class="dp-av"><b>${Math.round(s.pct * 100)}%</b><div class="meter${s.pct >= 1 ? '' : ''}"><i style="width:${s.pct * 100}%;background:${s.pct >= 1 ? '#2e9e44' : '#1f8a8a'}"></i></div></td><td>${act}</td></tr>`; }).join('')
-    : `<tr><td colspan="${DP_ETAPAS.length + 5}" class="muted">Sin ramas / nodos para este filtro. Las ramas y nodos se toman de Configuración → Mercados.</td></tr>`;
+    : `<tr><td colspan="${DP_ETAPAS.length + 5 + DP_PLAN.length}" class="muted">Sin ramas / nodos para este filtro. Las ramas y nodos se toman de Configuración → Mercados.</td></tr>`;
   pintarPlegables();
 }
 function dpCerrarPop() { dpPopAbierto = null; $('dpPop').classList.add('hidden'); }
@@ -3804,7 +3834,8 @@ document.addEventListener('click', e => {
   if (e.target.id === 'dpPopQuitar') { const { ids, i } = dpPopAbierto; dpCerrarPop(); dpCambio(ids, x => { const o = dpFechas(x); delete o[i]; dpSetFechas(x, o); }); return; }
   if (e.target.id === 'dpPopNo' || (dpPopAbierto && !e.target.closest('#dpPop'))) dpCerrarPop();
 });
-document.addEventListener('change', e => { const sl = e.target.closest('[data-dpred]'); if (sl) { const ids = dpObjetivo(sl.dataset.dpred); dpCambio(ids, x => { x.Red = sl.value; }); return; }
+document.addEventListener('change', e => { const pl = e.target.closest('[data-dpplan]'); if (pl) { const d = pl.dataset.dpplan, id = d.slice(0, d.lastIndexOf('|')), k = d.slice(d.lastIndexOf('|') + 1); dpCambio([id], x => { x[k] = pl.value; }); return; }
+  const sl = e.target.closest('[data-dpred]'); if (sl) { const ids = dpObjetivo(sl.dataset.dpred); dpCambio(ids, x => { x.Red = sl.value; }); return; }
   if (['dpSub', 'dpRed'].includes(e.target.id)) pintarDespliegue(); });
 document.addEventListener('input', e => { if (e.target.id === 'dpTxt') pintarDespliegue(); });
 
@@ -3839,7 +3870,7 @@ document.addEventListener('click', e => {
   if (!DIR) return;
   if (e.target.closest('#tab-actas tr.ac-row, #tab-actas .ac-ed, #atNuevaBtn, #atMarme, [data-dpc], #dpPop')) { e.stopPropagation(); e.preventDefault(); }
 }, true);
-document.addEventListener('change', e => { if (DIR && e.target.closest('[data-dpred]')) { e.stopPropagation(); pintarDespliegue(); } }, true);
+document.addEventListener('change', e => { if (DIR && e.target.closest('[data-dpred],[data-dpplan]')) { e.stopPropagation(); pintarDespliegue(); } }, true);
 
 function pintarTodo() { pintarSelects(); pintarConceptos(); actualizarAuto(); pintarHistorial(); pintarRetenciones(); pintarRemesa(); pintarDashboard(); pintarAnalisis(); pintarBitacora(); pintarActividades(); pintarRecursos(); pintarActas(); pintarDespliegue(); pintarConfig(); }
 
@@ -3847,7 +3878,7 @@ function pintarTodo() { pintarSelects(); pintarConceptos(); actualizarAuto(); pi
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   ['dashboard', 'analisis', 'nueva', 'historial', 'retenciones', 'remesa', 'cajas', 'despliegue', 'actas', 'recursos', 'bitacora', 'actividades', 'config'].forEach(t => $('tab-' + t).classList.toggle('hidden', t !== b.dataset.tab));
-  if (b.dataset.tab === 'cajas') pintarCajas(); if (b.dataset.tab === 'actas') pintarActas(); if (b.dataset.tab === 'despliegue') pintarDespliegue(); if (b.dataset.tab === 'recursos') pintarRecursos(); if (b.dataset.tab === 'bitacora') pintarBitacora(); if (b.dataset.tab === 'actividades') pintarActividades(); if (b.dataset.tab === 'analisis') pintarAnalisis(); if (b.dataset.tab === 'dashboard') pintarDashboard();
+  if (b.dataset.tab === 'cajas') pintarCajas(); if (b.dataset.tab === 'actas') pintarActas(); if (b.dataset.tab === 'despliegue') pintarDespliegue(); if (b.dataset.tab === 'recursos') pintarRecursos(); if (b.dataset.tab === 'bitacora') pintarBitacora(); if (b.dataset.tab === 'actividades') { pintarActividades(); maRecargar().then(c => { if (c) pintarActividades(); }); } if (b.dataset.tab === 'analisis') pintarAnalisis(); if (b.dataset.tab === 'dashboard') pintarDashboard();
 });
 $('btnFolder').onclick = () => { if (WEB) { if (GFS.cuenta()) { if (confirm('¿Cerrar sesión de Microsoft en este dispositivo?')) GFS.salir(); } else conectar(true); return; } if (dirHandle) { idbSet('dir', null).then(() => { dirHandle = null; conectar(true); }); } else conectar(true); };
 $('fProveedor').onchange = () => { numEditado = false; proyectoEditado = false; ajustesProveedor(); pintarConceptos(); actualizarAuto(); };
